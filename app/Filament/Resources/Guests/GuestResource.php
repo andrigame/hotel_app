@@ -20,7 +20,15 @@ class GuestResource extends Resource
 {
     protected static ?string $model = Guest::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
+
+    protected static ?string $navigationLabel = 'Tamu';
+
+    protected static ?string $modelLabel = 'Tamu';
+
+    protected static ?string $pluralModelLabel = 'Tamu';
+
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $recordTitleAttribute = 'guest';
 
