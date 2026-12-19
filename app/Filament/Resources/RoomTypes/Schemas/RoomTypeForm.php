@@ -2,10 +2,12 @@
 
 namespace App\Filament\Resources\RoomTypes\Schemas;
 
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 
 class RoomTypeForm
 {
@@ -13,57 +15,52 @@ class RoomTypeForm
     {
         return $schema
             ->components([
-                TextInput::make('nama')
-                    ->label('Nama Tipe Kamar')
-                    ->required()
-                    ->maxLength(50)
-                    ->placeholder('Contoh: Deluxe Room'),
-
-                TextInput::make('kapasitas')
-                    ->label('Kapasitas Tamu')
-                    ->numeric()
-                    ->required()
-                    ->minValue(1)
-                    ->suffix('Orang'),
-
-                TextInput::make('harga_dasar')
-                    ->label('Harga Dasar')
-                    ->numeric()
-                    ->required()
-                    ->minValue(0)
-                    ->prefix('Rp'),
-
-                TextInput::make('jumlah_unit')
-                    ->label('Jumlah Unit Kamar')
-                    ->numeric()
-                    ->required()
-                    ->minValue(0)
-                    ->suffix('Unit'),
-
-                Textarea::make('deskripsi')
-                    ->label('Deskripsi Kamar')
-                    ->rows(4)
-                    ->nullable()
-                    ->columnSpanFull(),
-
-                Textarea::make('fasilitas')
-                    ->label('Fasilitas Kamar')
-                    ->rows(3)
-                    ->nullable()
-                    ->placeholder('Contoh: AC, WiFi, TV, Air Panas')
-                    ->columnSpanFull(),
-
-                FileUpload::make('foto')
-                    ->label('Foto Tipe Kamar')
-                    ->image()
-                    ->disk('public')
-                    ->directory('room-types')
-                    ->visibility('public')
-                    ->imageEditor()
-                    ->maxSize(2048)
-                    ->nullable()
-                    ->columnSpanFull(),
-
-        ]);
+                Section::make('Data Tipe Kamar')
+                    ->columns(2)
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('nama')
+                            ->label('Nama tipe')
+                            ->required()
+                            ->maxLength(50),
+                        TextInput::make('kapasitas')
+                            ->label('Kapasitas (orang)')
+                            ->numeric()
+                            ->minValue(1)
+                            ->required(),
+                        TextInput::make('harga_dasar')
+                            ->label('Harga dasar per malam')
+                            ->numeric()
+                            ->prefix('Rp')
+                            ->minValue(0)
+                            ->required(),
+                        TextInput::make('jumlah_unit')
+                            ->label('Jumlah unit')
+                            ->numeric()
+                            ->minValue(1)
+                            ->required(),
+                        Textarea::make('deskripsi')
+                            ->rows(3)
+                            ->columnSpanFull(),
+                        TagsInput::make('fasilitas')
+                            ->separator(',')
+                            ->placeholder('Ketik fasilitas lalu tekan Enter')
+                            ->helperText('Contoh: AC, WiFi, TV, Water Heater')
+                            ->columnSpanFull(),
+                    ]),
+                Section::make('Foto Tipe Kamar')
+                    ->description('Foto ini ditampilkan sebagai katalog tipe kamar.')
+                    ->columnSpanFull()
+                    ->schema([
+                        FileUpload::make('foto')
+                            ->label('Foto')
+                            ->image()
+                            ->imageEditor()
+                            ->disk('public')
+                            ->directory('room-types')
+                            ->visibility('public')
+                            ->maxSize(2048),
+                    ]),
+            ]);
     }
 }

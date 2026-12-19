@@ -2,14 +2,11 @@
 
 namespace App\Filament\Resources\RoomTypes\Tables;
 
-use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ViewAction;
-use Filament\Tables\Table;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 
 class RoomTypesTable
 {
@@ -17,55 +14,39 @@ class RoomTypesTable
     {
         return $table
             ->columns([
-                 ImageColumn::make('foto')
+                ImageColumn::make('foto')
                     ->label('Foto')
                     ->disk('public')
-                    ->square(),
-
-                // Nama Tipe Kamar
+                    ->imageHeight(48)
+                    ->imageWidth(72),
                 TextColumn::make('nama')
-                    ->label('Nama Tipe Kamar')
+                    ->label('Tipe kamar')
                     ->searchable()
                     ->sortable(),
-
-                // Kapasitas
                 TextColumn::make('kapasitas')
                     ->label('Kapasitas')
-                    ->suffix(' Orang')
+                    ->suffix(' orang')
                     ->sortable(),
-
-                // Harga Dasar
                 TextColumn::make('harga_dasar')
-                    ->label('Harga Dasar')
-                    ->formatStateUsing(
-                        fn ($state) => 'Rp ' . number_format((float) $state, 0, ',', '.')
-                    )
+                    ->label('Harga dasar')
+                    ->money('IDR', locale: 'id')
                     ->sortable(),
-
-                // Jumlah Unit
-                TextColumn::make('jumlah_unit')
-                    ->label('Jumlah Unit')
-                    ->suffix(' Unit')
-                    ->sortable(),
-
-                // Fasilitas
                 TextColumn::make('fasilitas')
-                    ->label('Fasilitas')
-                    ->limit(40)
-                    ->toggleable(),
-            ])
-            ->filters([
-                //
+                    ->badge()
+                    ->separator(',')
+                    ->limitList(3),
+                TextColumn::make('rooms_count')
+                    ->label('Kamar terdaftar')
+                    ->counts('rooms')
+                    ->formatStateUsing(fn ($state, $record) => $state.' / '.$record->jumlah_unit),
             ])
             ->recordActions([
-                ViewAction::make(),
                 EditAction::make(),
-                DeleteAction::make(),
+                // Kamar memakai restrictOnDelete, jadi tipe yang masih punya kamar tidak boleh dihapus.
+                DeleteAction::make()
+                    ->disabled(fn ($record) => $record->rooms_count > 0)
+                    ->tooltip(fn ($record) => $record->rooms_count > 0 ? 'Hapus atau pindahkan kamar terkait dahulu' : null),
             ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->defaultSort('nama');
     }
 }
