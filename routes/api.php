@@ -8,3 +8,4 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 Route::apiResource('guests', \App\Http\Controllers\Api\GuestController::class);
+Route::apiResource('room-types', \App\Http\Controllers\Api\RoomTypeController::class);
